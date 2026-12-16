@@ -1,0 +1,51 @@
+.chat-input-wrapper {
+  padding: 12px 16px 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.chat-input-form {
+  max-width: 760px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  background-color: #2f2f2f;
+  border: 1px solid #3f3f3f;
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+
+.chat-textarea {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  resize: none;
+  max-height: 160px;
+}
+
+.chat-textarea::placeholder {
+  color: #9ca3af;
+}
+
+.send-btn {
+  background-color: #ffffff;
+  color: #000000;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.send-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

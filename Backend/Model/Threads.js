@@ -26,7 +26,7 @@ const ThreadSchema = new mongoose.Schema({
         type: String,
         default:"New Chat"
     },
-    messages:[MessageSchema],
+    messages:[messageSchema],
     createdAt: {
         type: Date,
         default: Date.now
@@ -38,4 +38,3 @@ const ThreadSchema = new mongoose.Schema({
 });
 
 export default mongoose.model("Thread",ThreadSchema)
-              

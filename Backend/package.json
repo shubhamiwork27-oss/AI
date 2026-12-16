@@ -1,5 +1,12 @@
 {
-     "name": "backend",
+  "name": "backend",
   "version": "1.0.0",
   "type": "module",
-    "dependencies":{"@milcondev/free-ai":"^6.0.0"}}
+  "scripts": {
+    "start": "node Server.js",
+    "dev": "nodemon Server.js"
+  },
+  "dependencies": {
+    "@milcondev/free-ai": "^6.0.0"
+  }
+}
