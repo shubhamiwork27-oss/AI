@@ -46,14 +46,86 @@
   justify-content: flex-start;
 }
 
-.message-bubble {
+.message-content {
+  display: flex;
+  flex-direction: column;
   max-width: 75%;
+}
+
+.message-row.user .message-content {
+  align-items: flex-end;
+}
+
+.message-row.assistant .message-content {
+  align-items: flex-start;
+  max-width: 85%;
+}
+
+.message-bubble {
   padding: 12px 16px;
   border-radius: 14px;
   font-size: 15px;
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.agent-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.agent-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  border: 1px solid rgb(255 255 255 / 12%);
+  background: rgb(255 255 255 / 6%);
+  color: #d4d4d8;
+}
+
+.agent-step--success {
+  border-color: rgb(34 197 94 / 35%);
+  background: rgb(34 197 94 / 12%);
+  color: #86efac;
+}
+
+.agent-step--failed,
+.agent-step--denied,
+.agent-step--cancelled,
+.agent-step--needs_confirmation {
+  border-color: rgb(239 68 68 / 35%);
+  background: rgb(239 68 68 / 12%);
+  color: #fca5a5;
+}
+
+.confirm-action-btn {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgb(245 158 11 / 50%);
+  border-radius: 8px;
+  background: rgb(245 158 11 / 16%);
+  color: #fcd34d;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.confirm-action-btn:hover:not(:disabled) {
+  background: rgb(245 158 11 / 26%);
+}
+
+.confirm-action-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .message-row.user .message-bubble {

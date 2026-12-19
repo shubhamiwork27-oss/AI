@@ -1,17 +1,26 @@
-
 import express from "express";
 import "dotenv/config";
 import cors from "cors";
-import getGeminiAPIResponse from "./Utils/OpenAI.js"
-import mongoose from "mongoose"
-import chatRoutes from "./Routes/Chat.js"
-const app = express();
-const PORT = 8080;
+import getGeminiAPIResponse from "./Utils/OpenAI.js";
+import mongoose from "mongoose";
+import chatRoutes from "./Routes/Chat.js";
+import agentRoutes from "./Routes/Agent.js";
 
-app.use(express.json());
+const app = express();
+const PORT = process.env.PORT || 8080;
+
+app.use(express.json({ limit: "6mb" }));
 app.use(cors());
 
-app.use("/api" , chatRoutes);
+app.get("/api/health", (req, res) => {
+  res.json({
+    ok: true,
+    dbConnected: mongoose.connection.readyState === 1,
+  });
+});
+
+app.use("/api", chatRoutes);
+app.use("/api/agent", agentRoutes);
 
 app.post("/test", async (req, res) => {
   try {
@@ -27,16 +36,26 @@ app.post("/test", async (req, res) => {
   }
 });
 
-const connectDB = async() => {
-    try {
-        await mongoose.connect(process.env.Mongo_connect);
-        console.log("connected with database ->");
-    } catch (err) {
-    console.log("Failed to connect with DB:", err.message);
-    }
-}
+const connectDB = async () => {
+  if (!process.env.Mongo_connect) {
+    console.error("Failed to connect with DB: Mongo_connect env var is missing");
+    return false;
+  }
+  try {
+    await mongoose.connect(process.env.Mongo_connect);
+    console.log("connected with database ->");
+    return true;
+  } catch (err) {
+    console.error("Failed to connect with DB:", err.message);
+    return false;
+  }
+};
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-  connectDB();
-});
+const startServer = async () => {
+  await connectDB();
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+};
+
+startServer();

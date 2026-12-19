@@ -1,6 +1,6 @@
 import express from "express";
 import Thread from "../Model/Threads.js";
-import getGeminiAPIResponse from "../Utils/OpenAI.js";
+import { createGeminiInteraction } from "../Utils/OpenAI.js";
 
 const router = express.Router();
 
@@ -23,7 +23,9 @@ router.post("/test" , async(req,res) => {
 //get all the threads
 router.get("/thread" , async(req,res) => {
     try {
-        const threads = await Thread.find({}).sort({updatedAt: -1});
+        const threads = await Thread.find({})
+            .select("threadId title createdAt updatedAt")
+            .sort({updatedAt: -1});
         //descending order of updatedAt...most recent data on top
         res.json(threads);
     }catch(err){
@@ -69,7 +71,12 @@ router.delete("/thread/:threadId", async(req,res) => {
 });
 
 router.post("/chat", async(req,res) => {
-    const {threadId , message} = req.body;
+    const rawThreadId = req.body?.threadId;
+    const rawMessage = req.body?.message;
+    const model = req.body?.model;
+
+    const threadId = typeof rawThreadId === "string" ? rawThreadId.trim() : "";
+    const message = typeof rawMessage === "string" ? rawMessage.trim() : "";
 
     if(!threadId || !message) {
         return res.status(400).json({error: "missing required fields"});
@@ -82,23 +89,32 @@ router.post("/chat", async(req,res) => {
             //create new thread in DB 
             thread = new Thread({
                 threadId,
-                title:message,
+                title: message.slice(0, 60),
                 messages: [{role: "user", content: message}]
             });
         }else{
             thread.messages.push({role: "user", content: message});
         }
 
-        const assistantReply = await getGeminiAPIResponse(message);
+        const { reply: assistantReply, interactionId } = await createGeminiInteraction(
+            thread.lastInteractionId ? message : thread.messages,
+            {
+                model,
+                previousInteractionId: thread.lastInteractionId || null,
+            }
+        );
 
         thread.messages.push({role: "assistant" , content: assistantReply });
+        if (interactionId) {
+            thread.lastInteractionId = interactionId;
+        }
         thread.updatedAt = new Date();
 
         await thread.save();
-        res.json({reply: assistantReply});
+        res.json({reply: assistantReply, threadId: thread.threadId, title: thread.title});
     } catch(err) {
         console.log(err);
-        res.status(500).json({error: "Something went wrong"});
+        res.status(500).json({error: "Something went wrong", details: err.message});
     }
 })
 

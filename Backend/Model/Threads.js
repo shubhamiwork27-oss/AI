@@ -1,5 +1,18 @@
 import mongoose from "mongoose";
 
+const stepSchema = new mongoose.Schema(
+  {
+    id: String,
+    name: String,
+    arguments: mongoose.Schema.Types.Mixed,
+    status: String,
+    durationMs: Number,
+    result: mongoose.Schema.Types.Mixed,
+    error: String,
+  },
+  { _id: false }
+);
+
 const messageSchema = new mongoose.Schema({
     role:{
         type:String,
@@ -9,6 +22,10 @@ const messageSchema = new mongoose.Schema({
     content:{
         type:String,
         required:true
+    },
+    steps:{
+        type:[stepSchema],
+        default:undefined
     },
     timestamp:{
         type: Date,
@@ -27,6 +44,10 @@ const ThreadSchema = new mongoose.Schema({
         default:"New Chat"
     },
     messages:[messageSchema],
+    lastInteractionId: {
+        type: String,
+        default: null
+    },
     createdAt: {
         type: Date,
         default: Date.now
